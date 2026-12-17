@@ -186,3 +186,16 @@ def get_relevant_memories(memory_collection, user_id,
     except Exception as e:
         print(f"Ошибка поиска в ChromaDB: {e}")
         return []
+
+def get_all_memories(memory_collection, user_id):
+    # Получает все воспоминания пользователя из ChromaDB.
+    if not memory_collection:
+        return []
+    try:
+        results = memory_collection.get(
+            where={"user_id": str(user_id)}
+        )
+        return results.get("documents") or []
+    except Exception as e:
+        print(f"Ошибка получения из ChromaDB: {e}")
+        return []
