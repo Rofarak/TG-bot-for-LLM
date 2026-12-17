@@ -52,3 +52,8 @@ def get_history_count(redis_client, user_id):
     # Возвращает количество сообщений пользователя в RedisDB.
     key = f"chat_history:{user_id}"
     return redis_client.llen(key)
+
+def clear_history(redis_client, user_id):
+    # Удаляет историю диалога пользователя из RedisDB .
+    key = f"chat_history:{user_id}"
+    redis_client.delete(key)
