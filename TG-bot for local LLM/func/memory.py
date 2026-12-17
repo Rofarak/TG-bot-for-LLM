@@ -57,3 +57,21 @@ def clear_history(redis_client, user_id):
     # Удаляет историю диалога пользователя из RedisDB .
     key = f"chat_history:{user_id}"
     redis_client.delete(key)
+
+def get_embedding(text,
+                  embed_url="http://localhost:1234/v1/embeddings",
+                  model="text-embedding-nomic-embed-text-v1.5"):
+    # Получает эмбеддинг текста для сохранения в ChromaDB.
+    if not text:
+        return None
+    try:
+        response = requests.post(
+            embed_url,
+            json={"input": text, "model": model},
+            timeout=10,
+        )
+        if response.status_code == 200:
+            return response.json()["data"][0]["embedding"]
+    except Exception as e:
+        print(f"Ошибка эмбеддинга: {e}")
+    return None
