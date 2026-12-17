@@ -75,3 +75,57 @@ def get_embedding(text,
     except Exception as e:
         print(f"Ошибка эмбеддинга: {e}")
     return None
+
+def save_fact_to_chroma(memory_collection, user_id, fact,
+                        max_memories=50):
+    # Сохраняет один факт в ChromaDB с проверкой дубликата и лимита.
+    if not memory_collection or not fact or len(fact.strip()) < 5:
+        return False
+
+    # Проверка дубликата
+    try:
+        existing = memory_collection.get(
+            where={"user_id": str(user_id)},
+            include=["documents"],
+        )
+        docs = existing.get("documents") or []
+        if any(d.strip().lower() == fact.strip().lower() for d in docs):
+            return False
+    except Exception as e:
+        print(f"Ошибка проверки ChromaDB: {e}")
+
+    embedding = get_embedding(fact)
+    if not embedding:
+        return False
+
+    try:
+        memory_id = f"{user_id}_{uuid.uuid4()}"
+        memory_collection.add(
+            ids=[memory_id],
+            embeddings=[embedding],
+            documents=[fact],
+            metadatas=[{
+                "user_id": str(user_id),
+                "timestamp": time.time(),
+            }],
+        )
+
+        # Ограничение количества записей на пользователя
+        all_items = memory_collection.get(
+            where={"user_id": str(user_id)},
+            include=["metadatas"],
+        )
+        ids = all_items.get("ids") or []
+        if len(ids) > max_memories:
+            metas = all_items.get("metadatas") or []
+            pairs = sorted(
+                zip(ids, metas),
+                key=lambda p: (p[1] or {}).get("timestamp", 0),
+            )
+            to_delete = [p[0] for p in pairs[:-max_memories]]
+            if to_delete:
+                memory_collection.delete(ids=to_delete)
+        return True
+    except Exception as e:
+        print(f"Ошибка записи в ChromaDB: {e}")
+        return False
