@@ -71,3 +71,5 @@ def handle_text(message):
 
 # запуск бота
 bot.infinity_polling(timeout=30, long_polling_timeout=30)
+
+# финальное обновление
