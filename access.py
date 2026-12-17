@@ -7,6 +7,3 @@ ALLOWED_USERS = {
 # проверяет, можно ли пустить человека
 def is_allowed(user_id: int) -> bool:
     return user_id in ALLOWED_USERS
-
-
-# ok
