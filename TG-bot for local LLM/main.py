@@ -10,6 +10,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # наши функции из access_log (доступ и логи)
 from func.access_log import is_allowed, log_text
 
+# Чтобы ввести tg_token, его нужно сначала создать в папке проекта
 # создаем бота
 bot = telebot.TeleBot(tg_token.TELEGRAM_TOKEN)
 

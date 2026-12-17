@@ -6,3 +6,4 @@ venv/
 
 .env
 *.log
+TG-bot for local LLM/tg_token.py
