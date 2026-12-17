@@ -129,3 +129,38 @@ def save_fact_to_chroma(memory_collection, user_id, fact,
     except Exception as e:
         print(f"Ошибка записи в ChromaDB: {e}")
         return False
+
+def extract_and_save_memories(memory_collection, user_id,
+                              user_message, bot_response,
+                              chat_url="http://localhost:1234/v1/chat/completions"):
+    # Извлекает факты из диалога и сохраняет их в ChromaDB (F1).
+    if not memory_collection:
+        return
+
+    prompt = (
+        "Из этого диалога извлеки ВАЖНЫЕ факты, которые нужно "
+        "запомнить надолго. Верни ТОЛЬКО факты в виде списка "
+        "через дефис, ничего лишнего.\n\n"
+        f"Пользователь: {user_message[:200]}\n"
+        f"Бот: {bot_response[:200]}\n\n"
+        "Важные факты:"
+    )
+    payload = {
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.3,
+        "max_tokens": 200,
+    }
+
+    try:
+        response = requests.post(chat_url, json=payload, timeout=20)
+        if response.status_code == 200:
+            raw = response.json()["choices"][0]["message"]["content"]
+            if raw and len(raw) > 10:
+                for line in raw.splitlines():
+                    fact = line.strip(" -•\t")
+                    if fact:
+                        save_fact_to_chroma(
+                            memory_collection, user_id, fact
+                        )
+    except Exception as e:
+        print(f"Ошибка извлечения фактов: {e}")
