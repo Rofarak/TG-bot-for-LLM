@@ -164,3 +164,25 @@ def extract_and_save_memories(memory_collection, user_id,
                         )
     except Exception as e:
         print(f"Ошибка извлечения фактов: {e}")
+
+def get_relevant_memories(memory_collection, user_id,
+                          user_message, limit=3):
+    # Ищет релевантные воспоминания в ChromaDB.
+    if not memory_collection:
+        return []
+
+    embedding = get_embedding(user_message)
+    if not embedding:
+        return []
+
+    try:
+        results = memory_collection.query(
+            query_embeddings=[embedding],
+            n_results=limit,
+            where={"user_id": str(user_id)},
+        )
+        docs = results.get("documents") or []
+        return docs[0] if docs else []
+    except Exception as e:
+        print(f"Ошибка поиска в ChromaDB: {e}")
+        return []
