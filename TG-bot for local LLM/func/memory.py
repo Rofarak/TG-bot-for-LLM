@@ -260,3 +260,15 @@ def log_request(user_id, user_text):
     print(
         f"[AUDIT] user={user_id} | request={user_text[:200]!r}"
     )
+
+def log_exchange(user_id, user_text, assistant_text,
+                 duration_ms=None):
+    # Логирует запрос и ответ бота для отладки (F4).
+    time_part = (
+        f" ({duration_ms:.1f} ms)" if duration_ms is not None else ""
+    )
+    print(
+        f"[AUDIT] user={user_id}{time_part} | "
+        f"request={(user_text or '')[:200]!r} | "
+        f"response={(assistant_text or '')[:200]!r}"
+    )
