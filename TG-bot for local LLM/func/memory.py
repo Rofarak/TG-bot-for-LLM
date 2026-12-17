@@ -254,3 +254,9 @@ def build_messages(history, context, user_text):
     messages.extend(history)
     messages.append({"role": "user", "content": user_text})
     return messages
+
+def log_request(user_id, user_text):
+    # Логирует входящий запрос пользователя.
+    print(
+        f"[AUDIT] user={user_id} | request={user_text[:200]!r}"
+    )
