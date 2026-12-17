@@ -12,9 +12,22 @@ def connect_chroma(host="localhost", port=8000,
     try:
         client = chromadb.HttpClient(host=host, port=port)
         client.heartbeat()
-        print("✅ ChromaDB (Docker) подключена")
+        print("ChromaDB (Docker) подключена")
     except Exception:
         client = chromadb.PersistentClient(path=path)
-        print("✅ ChromaDB (локально) подключена")
+        print("ChromaDB (локально) подключена")
     collection = client.get_or_create_collection(collection_name)
     return collection
+
+def save_message(redis_client, user_id, role, content,
+                 max_history=15, ttl_days=7):
+    # Сохраняет сообщение диалога в RedisDB.
+    key = f"chat_history:{user_id}"
+    message_data = json.dumps({
+        "role": role,
+        "content": content,
+        "timestamp": time.time(),
+    })
+    redis_client.rpush(key, message_data)
+    redis_client.ltrim(key, -max_history, -1)
+    redis_client.expire(key, ttl_days * 86400)
