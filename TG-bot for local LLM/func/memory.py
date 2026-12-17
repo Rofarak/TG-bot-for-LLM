@@ -263,7 +263,7 @@ def log_request(user_id, user_text):
 
 def log_exchange(user_id, user_text, assistant_text,
                  duration_ms=None):
-    # Логирует запрос и ответ бота для отладки (F4).
+    # Логирует запрос и ответ бота для отладки.
     time_part = (
         f" ({duration_ms:.1f} ms)" if duration_ms is not None else ""
     )
@@ -271,4 +271,13 @@ def log_exchange(user_id, user_text, assistant_text,
         f"[AUDIT] user={user_id}{time_part} | "
         f"request={(user_text or '')[:200]!r} | "
         f"response={(assistant_text or '')[:200]!r}"
+    )
+
+def save_dialogue(redis_client, memory_collection,
+                  user_id, user_text, assistant_text):
+    # Сохраняет диалог в RedisDB и факты в ChromaDB.
+    save_message(redis_client, user_id, "user", user_text)
+    save_message(redis_client, user_id, "assistant", assistant_text)
+    extract_and_save_memories(
+        memory_collection, user_id, user_text, assistant_text
     )
