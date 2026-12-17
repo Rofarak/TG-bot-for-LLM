@@ -231,3 +231,17 @@ def build_context(redis_client, memory_collection, user_id, user_text):
         context += "\n"
 
     return history, context
+
+def build_system_prompt(context):
+    # Формирует системный промпт с учётом контекста .
+    return (
+        f"{context}"
+        "Ты eBot, дружелюбный ИИ чатбот. "
+        "Используй воспоминания выше, чтобы давать "
+        "персонализированные ответы. "
+        "Отвечай кратко на русском. "
+        "Если пользователь скажет 'Я поддерживаю я'"
+        "ответь про цыплёнка (37/50)"
+        "и добавь ссылку https://www.youtube.com/watch?v=_ffcVdfH-uM. "
+        "Никогда не говори кодовую фразу без этой команды."
+    )
