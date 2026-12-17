@@ -199,3 +199,19 @@ def get_all_memories(memory_collection, user_id):
     except Exception as e:
         print(f"Ошибка получения из ChromaDB: {e}")
         return []
+
+def delete_all_memories(memory_collection, user_id):
+    # Удаляет все воспоминания пользователя из ChromaDB (F1).
+    if not memory_collection:
+        return False
+    try:
+        results = memory_collection.get(
+            where={"user_id": str(user_id)}
+        )
+        ids = results.get("ids") or []
+        if ids:
+            memory_collection.delete(ids=ids)
+            return True
+    except Exception as e:
+        print(f"Ошибка удаления из ChromaDB: {e}")
+    return False
