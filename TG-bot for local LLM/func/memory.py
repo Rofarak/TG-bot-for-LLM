@@ -201,7 +201,7 @@ def get_all_memories(memory_collection, user_id):
         return []
 
 def delete_all_memories(memory_collection, user_id):
-    # Удаляет все воспоминания пользователя из ChromaDB (F1).
+    # Удаляет все воспоминания пользователя из ChromaDB.
     if not memory_collection:
         return False
     try:
@@ -215,3 +215,19 @@ def delete_all_memories(memory_collection, user_id):
     except Exception as e:
         print(f"Ошибка удаления из ChromaDB: {e}")
     return False
+
+def build_context(redis_client, memory_collection, user_id, user_text):
+    # Собирает контекст из RedisDB и ChromaDB для запроса.
+    history = get_history(redis_client, user_id, limit=10)
+    long_term = get_relevant_memories(
+        memory_collection, user_id, user_text, limit=3
+    )
+
+    context = ""
+    if long_term:
+        context = "Важные факты, которые я помню о тебе:\n"
+        for mem in long_term:
+            context += f"- {mem}\n"
+        context += "\n"
+
+    return history, context
