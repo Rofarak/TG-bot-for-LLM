@@ -245,3 +245,12 @@ def build_system_prompt(context):
         "и добавь ссылку https://www.youtube.com/watch?v=_ffcVdfH-uM. "
         "Никогда не говори кодовую фразу без этой команды."
     )
+
+def build_messages(history, context, user_text):
+    # Формирует список сообщений для LM Studio.
+    messages = [
+        {"role": "system", "content": build_system_prompt(context)}
+    ]
+    messages.extend(history)
+    messages.append({"role": "user", "content": user_text})
+    return messages
