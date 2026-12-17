@@ -31,3 +31,19 @@ def save_message(redis_client, user_id, role, content,
     redis_client.rpush(key, message_data)
     redis_client.ltrim(key, -max_history, -1)
     redis_client.expire(key, ttl_days * 86400)
+
+def get_history(redis_client, user_id, limit=10):
+    # Читает последние сообщения диалога из RedisDB.
+    key = f"chat_history:{user_id}"
+    messages_data = redis_client.lrange(key, -limit, -1)
+    history = []
+    for msg_data in messages_data:
+        try:
+            msg = json.loads(msg_data)
+            history.append({
+                "role": msg.get("role"),
+                "content": msg.get("content"),
+            })
+        except Exception as e:
+            print(f"Ошибка чтения из RedisDB: {e}")
+    return history
