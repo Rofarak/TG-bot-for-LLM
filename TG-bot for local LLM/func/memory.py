@@ -47,3 +47,8 @@ def get_history(redis_client, user_id, limit=10):
         except Exception as e:
             print(f"Ошибка чтения из RedisDB: {e}")
     return history
+
+def get_history_count(redis_client, user_id):
+    # Возвращает количество сообщений пользователя в RedisDB.
+    key = f"chat_history:{user_id}"
+    return redis_client.llen(key)
