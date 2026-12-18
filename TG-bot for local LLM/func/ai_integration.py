@@ -36,7 +36,7 @@ def handle_text(message, bot, lm_studio_url,
             "messages": messages,
             "temperature": 0.7,
             "max_tokens": 1000
-        }, timeout=30)
+        }, timeout=60)
 
         answer = response.json()['choices'][0]['message']['content']
 
