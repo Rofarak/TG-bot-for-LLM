@@ -9,6 +9,19 @@ from func.memory import (
     log_exchange,
 )
 
+
+def safe_reply(bot, message, text, retries=3, delay=2):
+    """Отправка в Telegram с ретраями при сетевых обрывах."""
+    for attempt in range(1, retries + 1):
+        try:
+            return bot.reply_to(message, text)
+        except Exception as e:
+            log_text(f"TG SEND ERROR (attempt {attempt}/{retries}): {e}")
+            if attempt < retries:
+                time.sleep(delay)
+    return None
+
+
 def handle_text(message, bot, lm_studio_url,
                 redis_client, memory_collection,
                 log_text, is_allowed):
