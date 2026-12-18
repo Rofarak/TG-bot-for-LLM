@@ -3,9 +3,12 @@ import os
 import telebot
 import tg_token
 import requests
+import logging
 
 from func.ai_integration import handle_text
 from func.access_log import is_allowed, log_text
+from func.memory import connect_redis
+from func.memory import connect_chroma
 
 # Чтобы ввести tg_token, его нужно сначала создать в папке проекта
 # создаем бота
@@ -13,6 +16,9 @@ bot = telebot.TeleBot(tg_token.TELEGRAM_TOKEN)
 
 # адрес локальной нейронки
 LM_STUDIO_URL = 'http://localhost:1234/v1/chat/completions'
+
+redis_client = connect_redis()
+memory_collection = connect_chroma()
 
 # команда /start
 @bot.message_handler(commands=['start'])
@@ -32,8 +38,13 @@ def cmd_start(message):
 # ловим все обычные сообщения
 @bot.message_handler(func=lambda message: True)
 def _handle_text_wrapper(message):
-    handle_text(message, bot, LM_STUDIO_URL, log_text, is_allowed)
+    handle_text(
+        message, bot, LM_STUDIO_URL,
+        redis_client, memory_collection,
+        log_text, is_allowed
+    )
 
 # запуск бота
+logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
 print("Бот Запущен")
 bot.infinity_polling(timeout=30, long_polling_timeout=30)
