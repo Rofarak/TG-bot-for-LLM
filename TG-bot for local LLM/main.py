@@ -47,4 +47,4 @@ def _handle_text_wrapper(message):
 # запуск бота
 logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
 print("Бот Запущен")
-bot.infinity_polling(timeout=30, long_polling_timeout=30)
+bot.infinity_polling(timeout=60, long_polling_timeout=60)
