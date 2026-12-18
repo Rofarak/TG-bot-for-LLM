@@ -23,6 +23,11 @@
   <ItemGroup>
     <Compile Include="main.py" />
     <Compile Include="tg_token.py" />
+    <Compile Include="func\*.py" />
+    <Compile Include="func\**\*.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="func\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
