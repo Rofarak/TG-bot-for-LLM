@@ -95,6 +95,25 @@ def cmd_cold(message):
 
     bot.reply_to(message, "\n".join(lines))
 
+# /clear
+@bot.message_handler(commands=['clear'])
+def cmd_clear(message):
+    user_id = message.from_user.id
+    log_text(f"/clear от {user_id}")
+
+    if not is_allowed(user_id):
+        bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
+        return
+
+    clear_history(redis_client, user_id)
+    delete_all_memories(memory_collection, user_id)
+
+    bot.reply_to(
+        message,
+        "Память очищена:\n"
+        "• Горячая память — удалена\n"
+        "• Холодная память — удалена"
+    )
 
 # запуск бота
 logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
