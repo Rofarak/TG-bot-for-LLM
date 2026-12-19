@@ -20,22 +20,30 @@ LM_STUDIO_URL = 'http://localhost:1234/v1/chat/completions'
 redis_client = connect_redis()
 memory_collection = connect_chroma()
 
-# команда /start
-@bot.message_handler(commands=['start'])
-def cmd_start(message):
+# /help 
+@bot.message_handler(commands=['help'])
+def cmd_help(message):
     user_id = message.from_user.id
-    
-    # пишем в лог что нажали старт
-    log_text(f"/start от {user_id}")
-    
-    # проверяем есть ли юзер в списке
+    log_text(f"/help от {user_id}")
+
     if not is_allowed(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
-        
-    bot.reply_to(message, "Привет! Напиши мне что-нибудь.")
 
-# ловим все обычные сообщения
+    text = (
+        "🤖 eBot — ИИ-чатбот с памятью\n\n"
+        "Я запоминаю важные факты о тебе и историю диалога.\n\n"
+        "Доступные команды:\n"
+        "/start — перезапуск\n"
+        "/help - это сообщение\n"
+        "/stats - статистика памяти\n"
+        "/hot - горячая память (последние сообщения)\n"
+        "/cold - холодная память (сохранённые факты)\n"
+        "/clear - очистить всю память"
+    )
+    bot.reply_to(message, text)
+
+# Оброботчик сообщений ИИ
 @bot.message_handler(func=lambda message: True)
 def _handle_text_wrapper(message):
     handle_text(
