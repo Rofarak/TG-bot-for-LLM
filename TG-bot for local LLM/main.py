@@ -5,10 +5,19 @@ import tg_token
 import requests
 import logging
 
+from telebot.types import BotCommand
+
 from func.ai_integration import handle_text
 from func.access_log import is_allowed, log_text
-from func.memory import connect_redis
-from func.memory import connect_chroma
+from func.memory import (
+    connect_redis,
+    connect_chroma,
+    get_history_count,
+    get_history,
+    get_all_memories,
+    clear_history,
+    delete_all_memories,
+)
 
 # Чтобы ввести tg_token, его нужно сначала создать в папке проекта
 # создаем бота
@@ -129,5 +138,7 @@ def cmd_clear(message):
 
 # запуск бота
 logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
+
+set_commands()
 print("Бот Запущен")
 bot.infinity_polling(timeout=60, long_polling_timeout=60)
