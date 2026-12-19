@@ -64,16 +64,37 @@ def cmd_hot(message):
 
     history = get_history(redis_client, user_id, limit=15)
     if not history:
-        bot.reply_to(message, "🔥 Горячая память пуста.")
+        bot.reply_to(message, "Горячая память пуста.")
         return
 
-    lines = ["🔥 Горячая память (последние сообщения):\n"]
+    lines = ["Горячая память (последние сообщения):\n"]
     for msg in history:
         role = "👤" if msg["role"] == "user" else "🤖"
         content = msg["content"][:300].replace("\n", " ")
         lines.append(f"{role} {content}")
 
     bot.reply_to(message, "\n".join(lines))
+# /cold
+@bot.message_handler(commands=['cold'])
+def cmd_cold(message):
+    user_id = message.from_user.id
+    log_text(f"/cold от {user_id}")
+
+    if not is_allowed(user_id):
+        bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
+        return
+
+    facts = get_all_memories(memory_collection, user_id)
+    if not facts:
+        bot.reply_to(message, "Холодная память пуста.")
+        return
+
+    lines = ["Холодная память (сохранённые факты):\n"]
+    for i, fact in enumerate(facts, 1):
+        lines.append(f"{i}. {fact}")
+
+    bot.reply_to(message, "\n".join(lines))
+
 
 # запуск бота
 logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
