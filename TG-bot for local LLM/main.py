@@ -64,15 +64,6 @@ def cmd_help(message):
     )
     bot.reply_to(message, text)
 
-# Оброботчик сообщений ИИ
-@bot.message_handler(func=lambda message: True)
-def _handle_text_wrapper(message):
-    handle_text(
-        message, bot, LM_STUDIO_URL,
-        redis_client, memory_collection,
-        log_text, is_allowed
-    )
-
 # /hot
 @bot.message_handler(commands=['hot'])
 def cmd_hot(message):
@@ -134,6 +125,15 @@ def cmd_clear(message):
         "Память очищена:\n"
         "• Горячая память — удалена\n"
         "• Холодная память — удалена"
+    )
+
+    # Оброботчик сообщений ИИ
+@bot.message_handler(func=lambda message: True)
+def _handle_text_wrapper(message):
+    handle_text(
+        message, bot, LM_STUDIO_URL,
+        redis_client, memory_collection,
+        log_text, is_allowed
     )
 
 # запуск бота
