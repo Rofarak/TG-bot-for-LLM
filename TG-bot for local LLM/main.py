@@ -20,6 +20,18 @@ LM_STUDIO_URL = 'http://localhost:1234/v1/chat/completions'
 redis_client = connect_redis()
 memory_collection = connect_chroma()
 
+# Mеню команд
+def set_commands():
+    commands = [
+        BotCommand('start', 'перезапуск'),
+        BotCommand('help', 'описание продукта и команд'),
+        BotCommand('stats', 'статистика памяти'),
+        BotCommand('hot', 'горячая память (Redis)'),
+        BotCommand('cold', 'холодная память (ChromaDB)'),
+        BotCommand('clear', 'очистить память'),
+    ]
+    bot.set_my_commands(commands)
+
 # /help 
 @bot.message_handler(commands=['help'])
 def cmd_help(message):
