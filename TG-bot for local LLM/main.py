@@ -52,6 +52,29 @@ def _handle_text_wrapper(message):
         log_text, is_allowed
     )
 
+# /hot
+@bot.message_handler(commands=['hot'])
+def cmd_hot(message):
+    user_id = message.from_user.id
+    log_text(f"/hot от {user_id}")
+
+    if not is_allowed(user_id):
+        bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
+        return
+
+    history = get_history(redis_client, user_id, limit=15)
+    if not history:
+        bot.reply_to(message, "🔥 Горячая память пуста.")
+        return
+
+    lines = ["🔥 Горячая память (последние сообщения):\n"]
+    for msg in history:
+        role = "👤" if msg["role"] == "user" else "🤖"
+        content = msg["content"][:300].replace("\n", " ")
+        lines.append(f"{role} {content}")
+
+    bot.reply_to(message, "\n".join(lines))
+
 # запуск бота
 logging.getLogger("TeleBot").setLevel(logging.CRITICAL)
 print("Бот Запущен")
