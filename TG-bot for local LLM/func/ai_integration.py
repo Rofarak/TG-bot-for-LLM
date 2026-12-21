@@ -9,6 +9,28 @@ from func.memory import (
     log_exchange,
 )
 
+# Выбор режима работы при запуске бота (main.py при этом не трогаем)
+print("Выберите режим работы:")
+print("1 - Локальная нейросеть (Bionic / LM Studio)")
+print("2 - Через API (облако)")
+_mode = input("Ваш выбор (1 или 2): ").strip()
+
+if _mode == "2":
+    CUSTOM_API_KEY = input("Введите API-ключ: ").strip()
+    CUSTOM_API_URL = (
+        input("Введите URL API (Enter — стандартный OpenAI): ").strip()
+        or "https://" + "api." + "openai.com" + "/v1/chat/completions"
+
+    )
+    CUSTOM_MODEL_NAME = (
+        input("Введите модель (Enter — gpt-4o-mini): ").strip()
+        or "gpt-4o-mini"
+    )
+else:
+    CUSTOM_API_KEY = ""
+    CUSTOM_API_URL = ""
+    CUSTOM_MODEL_NAME = "google/gemma-4-e4b"
+
 
 def safe_reply(bot, message, text, retries=3, delay=2):
     """Отправка в Telegram с ретраями при сетевых обрывах."""
@@ -36,6 +58,12 @@ def handle_text(message, bot, lm_studio_url,
 
     start_time = time.time()
 
+    # Выбираем адрес и ключ в зависимости от выбранного режима
+    target_url = CUSTOM_API_URL if _mode == "2" else lm_studio_url
+    headers = {"Content-Type": "application/json"}
+    if _mode == "2" and CUSTOM_API_KEY:
+        headers["Authorization"] = f"Bearer {CUSTOM_API_KEY}"
+
     # запрос к LLM
     try:
         history, context = build_context(
@@ -43,11 +71,12 @@ def handle_text(message, bot, lm_studio_url,
         )
         messages = build_messages(history, context, user_text)
 
-        response = requests.post(lm_studio_url, json={
+        response = requests.post(target_url, json={
+            "model": CUSTOM_MODEL_NAME,
             "messages": messages,
             "temperature": 0.7,
             "max_tokens": 1000
-        }, timeout=60)
+        }, headers=headers, timeout=60)
         response.raise_for_status()
 
         answer = response.json()['choices'][0]['message']['content']
