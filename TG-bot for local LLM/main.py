@@ -32,7 +32,6 @@ memory_collection = connect_chroma()
 # Mеню команд
 def set_commands():
     commands = [
-        BotCommand('start', 'перезапуск'),
         BotCommand('help', 'описание продукта и команд'),
         BotCommand('stats', 'статистика памяти'),
         BotCommand('hot', 'горячая память (Redis)'),
@@ -55,7 +54,6 @@ def cmd_help(message):
         "🤖 eBot — ИИ-чатбот с памятью\n\n"
         "Я запоминаю важные факты о тебе и историю диалога.\n\n"
         "Доступные команды:\n"
-        "/start — перезапуск\n"
         "/help - это сообщение\n"
         "/stats - статистика памяти\n"
         "/hot - горячая память (последние сообщения)\n"

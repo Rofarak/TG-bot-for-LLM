@@ -1,7 +1,7 @@
 import time
 
 # доступ по списку
-ALLOWED_USERS = [5185969794]  # id пользователей
+ALLOWED_USERS = []  # id пользователей
 
 def is_allowed(user_id):
     # проверка есть ли юзер в списке
