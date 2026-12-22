@@ -70,6 +70,27 @@ def cmd_help(message):
     )
     bot.reply_to(message, text)
 
+# /stats
+@bot.message_handler(commands=['stats'])
+def cmd_stats(message):
+    user_id = message.from_user.id
+    log_text(f"/stats от {user_id}")
+
+    if not is_allowed(user_id):
+        bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
+        return
+
+    hot_count = get_history_count(redis_client, user_id)
+    cold_facts = get_all_memories(memory_collection, user_id)
+    cold_count = len(cold_facts)
+
+    text = (
+        "Статистика памяти\n\n"
+        f"Горячая память (Redis): {hot_count} сообщений\n"
+        f"Холодная память (ChromaDB): {cold_count} фактов"
+    )
+    bot.reply_to(message, text)
+
 # /hot
 @bot.message_handler(commands=['hot'])
 def cmd_hot(message):
