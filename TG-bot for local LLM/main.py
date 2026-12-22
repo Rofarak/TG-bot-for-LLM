@@ -19,6 +19,14 @@ from func.memory import (
     delete_all_memories,
 )
 
+# Режим доступа к боту:
+# True  — общий доступ (отвечает всем пользователям)
+# False — белый список (отвечает только ID из ALLOWED_USERS в access_log.py)
+PUBLIC_ACCESS = True
+
+def check_access(user_id):
+    return is_allowed(user_id, PUBLIC_ACCESS)
+
 # Чтобы ввести tg_token, его нужно сначала создать в папке проекта
 # создаем бота
 bot = telebot.TeleBot(tg_token.TELEGRAM_TOKEN)
@@ -32,7 +40,6 @@ memory_collection = connect_chroma()
 # Mеню команд
 def set_commands():
     commands = [
-        BotCommand('start', 'перезапуск'),
         BotCommand('help', 'описание продукта и команд'),
         BotCommand('stats', 'статистика памяти'),
         BotCommand('hot', 'горячая память (Redis)'),
@@ -47,7 +54,7 @@ def cmd_help(message):
     user_id = message.from_user.id
     log_text(f"/help от {user_id}")
 
-    if not is_allowed(user_id):
+    if not check_access(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
 
@@ -55,7 +62,6 @@ def cmd_help(message):
         "🤖 eBot — ИИ-чатбот с памятью\n\n"
         "Я запоминаю важные факты о тебе и историю диалога.\n\n"
         "Доступные команды:\n"
-        "/start — перезапуск\n"
         "/help - это сообщение\n"
         "/stats - статистика памяти\n"
         "/hot - горячая память (последние сообщения)\n"
@@ -70,7 +76,7 @@ def cmd_hot(message):
     user_id = message.from_user.id
     log_text(f"/hot от {user_id}")
 
-    if not is_allowed(user_id):
+    if not check_access(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
 
@@ -86,13 +92,14 @@ def cmd_hot(message):
         lines.append(f"{role} {content}")
 
     bot.reply_to(message, "\n".join(lines))
+
 # /cold
 @bot.message_handler(commands=['cold'])
 def cmd_cold(message):
     user_id = message.from_user.id
     log_text(f"/cold от {user_id}")
 
-    if not is_allowed(user_id):
+    if not check_access(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
 
@@ -113,7 +120,7 @@ def cmd_clear(message):
     user_id = message.from_user.id
     log_text(f"/clear от {user_id}")
 
-    if not is_allowed(user_id):
+    if not check_access(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
 
@@ -127,13 +134,13 @@ def cmd_clear(message):
         "• Холодная память — удалена"
     )
 
-    # Оброботчик сообщений ИИ
+# Обработчик сообщений ИИ
 @bot.message_handler(func=lambda message: True)
 def _handle_text_wrapper(message):
     handle_text(
         message, bot, LM_STUDIO_URL,
         redis_client, memory_collection,
-        log_text, is_allowed
+        log_text, check_access
     )
 
 # запуск бота
