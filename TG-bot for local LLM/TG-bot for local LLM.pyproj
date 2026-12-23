@@ -23,7 +23,6 @@
   <ItemGroup>
     <Compile Include="main.py" />
     <Compile Include="tg_token.py" />
-    <Compile Include="func\access.py" />
     <Compile Include="func\access_log.py" />
     <Compile Include="func\ai_integration.py" />
     <Compile Include="func\memory.py" />
