@@ -1,5 +1,6 @@
 import time
 import requests
+import json
 
 from func.access_log import is_allowed, log_text
 from func.memory import (
@@ -43,6 +44,31 @@ def safe_reply(bot, message, text, retries=3, delay=2):
                 time.sleep(delay)
     return None
 
+def stream_llm(messages, target_url, headers, model):
+    """Генератор текстовых чанков от LLM (SSE)."""
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.7,
+        "max_tokens": 1000,
+        "stream": True,
+    }
+    with requests.post(target_url, json=payload, headers=headers,
+                       stream=True, timeout=60) as response:
+        response.raise_for_status()
+        for line in response.iter_lines(decode_unicode=True):
+            if not line or not line.startswith("data:"):
+                continue
+            data = line[len("data:"):].strip()
+            if data == "[DONE]":
+                break
+            try:
+                chunk = json.loads(data)
+                delta = chunk["choices"][0]["delta"].get("content")
+                if delta:
+                    yield delta
+            except (json.JSONDecodeError, KeyError, IndexError):
+                continue
 
 def handle_text(message, bot, lm_studio_url,
                 redis_client, memory_collection,
