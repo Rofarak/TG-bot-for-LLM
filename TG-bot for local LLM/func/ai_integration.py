@@ -56,6 +56,7 @@ def stream_llm(messages, target_url, headers, model):
     with requests.post(target_url, json=payload, headers=headers,
                        stream=True, timeout=60) as response:
         response.raise_for_status()
+        response.encoding = "utf-8"
         for line in response.iter_lines(decode_unicode=True):
             if not line or not line.startswith("data:"):
                 continue
@@ -90,7 +91,7 @@ def handle_text(message, bot, lm_studio_url,
     if _mode == "2" and CUSTOM_API_KEY:
         headers["Authorization"] = f"Bearer {CUSTOM_API_KEY}"
 
-    # запрос к LLM (потоково)
+    # запрос к LLM
     try:
         history, context = build_context(
             redis_client, memory_collection, user_id, user_text
@@ -105,10 +106,9 @@ def handle_text(message, bot, lm_studio_url,
         for delta in stream_llm(messages, target_url, headers, CUSTOM_MODEL_NAME):
             answer += delta
             now = time.time()
-            if now - last_edit >= 1.0 and len(answer) <= 4096:
+            if now - last_edit >= 0.2 and len(answer) <= 4096:
                 try:
-                    bot.edit_message_text(chat_id=chat_id, message_id=msg_id,
-                                          text=answer + " ▌")
+                    bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=answer)
                     last_edit = now
                 except Exception:
                     pass
