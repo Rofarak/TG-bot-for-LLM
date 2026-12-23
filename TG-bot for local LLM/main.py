@@ -76,7 +76,7 @@ def cmd_stats(message):
     user_id = message.from_user.id
     log_text(f"/stats от {user_id}")
 
-    if not is_allowed(user_id):
+    if not check_access(user_id):
         bot.reply_to(message, f"Доступ запрещён. Твой ID: {user_id}")
         return
 

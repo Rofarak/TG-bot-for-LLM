@@ -1,5 +1,6 @@
 import time
 import requests
+import json
 
 from func.access_log import is_allowed, log_text
 from func.memory import (
@@ -43,6 +44,32 @@ def safe_reply(bot, message, text, retries=3, delay=2):
                 time.sleep(delay)
     return None
 
+def stream_llm(messages, target_url, headers, model):
+    """Генератор текстовых чанков от LLM (SSE)."""
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.7,
+        "max_tokens": 1000,
+        "stream": True,
+    }
+    with requests.post(target_url, json=payload, headers=headers,
+                       stream=True, timeout=60) as response:
+        response.raise_for_status()
+        response.encoding = "utf-8"
+        for line in response.iter_lines(decode_unicode=True):
+            if not line or not line.startswith("data:"):
+                continue
+            data = line[len("data:"):].strip()
+            if data == "[DONE]":
+                break
+            try:
+                chunk = json.loads(data)
+                delta = chunk["choices"][0]["delta"].get("content")
+                if delta:
+                    yield delta
+            except (json.JSONDecodeError, KeyError, IndexError):
+                continue
 
 def handle_text(message, bot, lm_studio_url,
                 redis_client, memory_collection,
@@ -71,17 +98,26 @@ def handle_text(message, bot, lm_studio_url,
         )
         messages = build_messages(history, context, user_text)
 
-        response = requests.post(target_url, json={
-            "model": CUSTOM_MODEL_NAME,
-            "messages": messages,
-            "temperature": 0.7,
-            "max_tokens": 1000
-        }, headers=headers, timeout=60)
-        response.raise_for_status()
+        placeholder = bot.send_message(message.chat.id, "⏳ Генерирую ответ…")
+        chat_id, msg_id = placeholder.chat.id, placeholder.message_id
 
-        answer = response.json()['choices'][0]['message']['content']
-        if not answer or not answer.strip():
+        answer = ""
+        last_edit = 0.0
+        for delta in stream_llm(messages, target_url, headers, CUSTOM_MODEL_NAME):
+            answer += delta
+            now = time.time()
+            if now - last_edit >= 0.2 and len(answer) <= 4096:
+                try:
+                    bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=answer)
+                    last_edit = now
+                except Exception:
+                    pass
+
+        if answer.strip():
+            bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=answer)
+        else:
             answer = "Ошибка: Пустой ответ от LLM"
+            bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=answer)
 
     except Exception as e:
         log_text(f"LLM ERROR {user_id}: {e}")
@@ -99,6 +135,3 @@ def handle_text(message, bot, lm_studio_url,
     duration_ms = (time.time() - start_time) * 1000
     log_exchange(user_id, user_text, answer, duration_ms)
     log_text(f"BOT {user_id}: {answer}")
-
-    # 4. Отправка пользователю
-    safe_reply(bot, message, answer)
